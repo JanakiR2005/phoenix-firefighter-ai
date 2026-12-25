@@ -26,7 +26,7 @@ SAMPLE_HZ   = 25
 WINDOW_SEC  = 2.0
 PREDICT_EVERY = 0.5     # seconds between predictions / decisions / sends
 
-CONVERT_TO_G = True     # model appears trained in g; set False if trained in m/s^2
+CONVERT_TO_G = False    # the training data is in m/s^2, so the model needs m/s^2
 
 GAS_THRESHOLD    = 400  # MQ-2 raw ADC value; calibrate by watching normal readings
 TEMP_THRESHOLD_C = 45.0 # Celsius
@@ -59,11 +59,12 @@ window = deque(maxlen=WINDOW_N)
 
 
 def window_features(arr):
-    """mean, std, min, max on x, y, z and magnitude -> 16 features."""
+    """mean, std, max, min on x, y, z and magnitude -> 16 features.
+    The order must match window_features() in training/train_window_model.py."""
     mag = np.linalg.norm(arr, axis=1)
     feats = []
     for c in (arr[:, 0], arr[:, 1], arr[:, 2], mag):
-        feats += [c.mean(), c.std(), c.min(), c.max()]
+        feats += [c.mean(), c.std(), c.max(), c.min()]
     return np.array(feats)
 
 

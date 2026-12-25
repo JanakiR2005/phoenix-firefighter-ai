@@ -20,7 +20,7 @@ SAMPLE_HZ   = 25
 WINDOW_SEC  = 2.0
 PREDICT_EVERY = 0.5     # seconds between predictions / decisions / sends
 
-CONVERT_TO_G = True     # model appears trained in g; set False if trained in m/s^2
+CONVERT_TO_G = False    # the training data is in m/s^2, so the model needs m/s^2
 
 GAS_THRESHOLD    = 400  # MQ-2 raw ADC value; calibrate by watching normal readings
 TEMP_THRESHOLD_C = 45.0 # Celsius
@@ -53,11 +53,12 @@ window = deque(maxlen=WINDOW_N)
 
 
 def window_features(arr):
-    """mean, std, min, max on x, y, z and magnitude -> 16 features."""
+    """mean, std, max, min on x, y, z and magnitude -> 16 features.
+    The order must match window_features() in training/train_window_model.py."""
     mag = np.linalg.norm(arr, axis=1)
     feats = []
     for c in (arr[:, 0], arr[:, 1], arr[:, 2], mag):
-        feats += [c.mean(), c.std(), c.min(), c.max()]
+        feats += [c.mean(), c.std(), c.max(), c.min()]
     return np.array(feats)
 
 
@@ -145,6 +146,8 @@ def loop():
         x_ms2, y_ms2, z_ms2 = (int(v) / 1000.0 for v in parts[:3])
         gas = int(parts[3])
         temp_c = int(parts[4]) / 10.0 if int(parts[4]) != -1000 else None
+        # Older sketches send no humidity value.
+        humidity = int(parts[5]) / 10.0 if len(parts) > 5 and int(parts[5]) >= 0 else None
     except Exception:
         print(f"Bad sample from MCU: {raw!r}")
         time.sleep(0.5)
@@ -163,9 +166,11 @@ def loop():
         decision = decide(is_fall, gas_alert, temp_alert)
 
         temp_str = f"{temp_c:.1f}C" if temp_c is not None else "--"
+        hum_str = f"{humidity:.0f}%" if humidity is not None else "--"
         status = (f"Accel[{x_ms2:6.2f},{y_ms2:6.2f},{z_ms2:6.2f}] m/s^2 | "
                   f"Gas: {gas}{' !' if gas_alert else ''} | "
                   f"Temp: {temp_str}{' !' if temp_alert else ''} | "
+                  f"Humidity: {hum_str} | "
                   f"{label} ({conf:.2f}) | {decision}")
         print(status)
 
@@ -191,6 +196,7 @@ def loop():
             "accel_ms2": {"x": round(x_ms2, 2), "y": round(y_ms2, 2), "z": round(z_ms2, 2)},
             "gas": {"raw": gas, "alert": gas_alert, "threshold": GAS_THRESHOLD},
             "temp": {"celsius": temp_c, "alert": temp_alert, "threshold": TEMP_THRESHOLD_C},
+            "humidity": {"percent": humidity},
             "decision": decision,
         })
 

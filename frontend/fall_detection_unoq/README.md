@@ -7,8 +7,8 @@ MCU (sketch) reads the ADXL345 → Bridge → Python polls samples, windows them
 1. In App Lab, open your fall_detection app.
 2. Replace `sketch/sketch.ino` with the one here, and the Python file with `python/main.py`.
 3. Click **Add sketch library** (book + icon) → search **Arduino_RouterBridge** → Install.
-4. Confirm the model is on the board: `ls ~/fall_detection_model.pkl`
-   (if missing, re-run the scp from your laptop).
+4. Confirm `fall_detection_model.pkl` is in the same folder as `main.py` on the board
+   (if missing, copy it from `arduino/adxl345_test/adxl345_test/python/`).
 5. Packages (you likely did this already):
    `pip3 install scikit-learn numpy --break-system-packages`
    (pyserial is NOT needed anymore — the Bridge replaces it.)
@@ -32,6 +32,4 @@ Wait ~2 s for the window to fill before predictions start. On a fall the console
 
 ## If it prints a feature mismatch
 
-The script auto-detects 3 common feature layouts. If it says
-`Feature mismatch: built X, model wants N`, paste that line to Claude —
-the feature extractor needs to match exactly how the model was trained.
+The features built in `python/main.py` must match the ones the model was trained on, including their order and units (m/s²). Check `window_features()` against `arduino/adxl345_test/adxl345_test/training/train_window_model.py`.

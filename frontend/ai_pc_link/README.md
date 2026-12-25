@@ -1,11 +1,12 @@
 # Sending detections to the AI PC
 
-Both apps POST JSON events over Wi-Fi to a Flask server on the AI PC.
+The phone apps and the Arduino UNO Q POST JSON over Wi-Fi to a Flask server on the AI PC.
 
 ```
 Sound Classifier (phone) ──┐
                            ├── HTTP POST /event ──> AI PC (server.py :5000) ──> live dashboard
-Object Detection (phone) ──┘
+Object Detection (phone) ──┤
+Arduino UNO Q ─────────────┘
 ```
 
 ## 1. AI PC setup
@@ -43,6 +44,7 @@ Rebuild. Detections (labels, scores, boxes) are sent max once per second.
 
 Audio:  `{"source":"audio","label":"Screaming","severity":"CRITICAL","score":0.78,"proximity":"Nearby","proximity_range":"2–5 m","rms_db":-18.2,"timestamp":...}`
 Vision: `{"source":"vision","label":"person, dog","objects":[{"label":"person","score":0.91,"box":{...}}],"timestamp":...}`
+Safety (UNO Q): `{"device":"uno_q","fall":{"label":"ADL","confidence":0.97},"gas":{...},"temp":{...},"humidity":{"percent":62.0},"decision":"NORMAL"}`
 
 ## Troubleshooting
 
