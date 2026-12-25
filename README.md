@@ -9,10 +9,10 @@ Phoenix is an edge AI system that supports firefighters during rescue work. A ph
 | Member | Contribution |
 |---|---|
 | **Janaki R** | Arduino UNO Q firmware and deployment of the Random Forest fall detection model |
-| **Sameeksha R** | Firmware and hardware assembly |
+| **Sameeksha R** | Arduino Uno Q firmware, hardware assembly |
 | **Shivaranjani G R** | Deployment of the audio and video ML models on the OnePlus 15 |
-| **Abijay E** | Deployment of the monitoring website on the Snapdragon PC |
-| **Shreya Narasimha Kamath** | Deployment of the monitoring system on the PC |
+| **Abijay E** | Deployment of the audio and video ML models on the OnePlus 15 |
+| **Shreya Narasimha Kamath** | Deployment of the monitoring website on the Snapdragon PC |
 
 ## How it works
 
